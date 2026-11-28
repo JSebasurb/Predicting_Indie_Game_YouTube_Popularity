@@ -1,0 +1,16 @@
+# Datos y modelos pesados (el dataset no se redistribuye por los términos de la API de YouTube)
+data/
+*.joblib
+resultados/modelo_final.joblib
+
+# Secretos: nunca subas tu API key
+.env
+*.key
+secrets*
+
+# Entorno y caché
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.DS_Store

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Qué tan popular será tu video de juegos indie? · Demo de Machine Learning</title>
+  <meta name="description" content="Demo interactiva de un modelo de regresión logística que estima la popularidad de videos de desarrollo de videojuegos indie en YouTube. Proyecto de Machine Learning.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Proyecto de Machine Learning</p>
+    <h1>¿Qué tan popular será un video de desarrollo de juegos indie en YouTube?</h1>
+    <p class="lead">Demo interactiva de un modelo de regresión logística que, con datos conocidos al publicar, estima si un video tendrá popularidad baja, media o alta. Todo se calcula en tu navegador: no se envía ningún dato a ningún servidor.</p>
+    <nav aria-label="Secciones">
+      <a href="#demo">Demo</a><a href="#resultados">Resultados</a><a href="#figuras">Figuras</a><a href="#como">Cómo funciona</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="notice" class="notice" hidden></div>
+
+  <section id="demo">
+    <h2>Prueba el modelo</h2>
+    <p class="section-lead">Cambia los datos del video y del canal: la predicción se actualiza al instante. Usa un ejemplo para empezar.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="presets" id="presets" aria-label="Ejemplos"></div>
+        <fieldset>
+          <legend>El video</legend>
+          <div class="field">
+            <label for="title">Título</label>
+            <input id="title" type="text" maxlength="150" autocomplete="off" placeholder="Escribe el título del video">
+          </div>
+          <div class="field">
+            <label for="duration">Duración <output id="durationOut" for="duration"></output></label>
+            <input id="duration" type="range" min="1" max="60" step="1" value="12">
+          </div>
+          <div class="row2">
+            <div class="field"><label for="tags">Etiquetas <small>(cantidad)</small></label><input id="tags" type="number" min="0" max="60" step="1" value="10"></div>
+            <div class="field"><label for="desc">Descripción <small>(caracteres)</small></label><input id="desc" type="number" min="0" max="5000" step="50" value="600"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="category">Categoría</label><select id="category"></select></div>
+            <div class="field"><label for="lang">Idioma</label><select id="lang"></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="weekday">Día de publicación</label><select id="weekday"></select></div>
+            <div class="field"><label for="hour">Hora (UTC) <output id="hourOut" for="hour"></output></label><input id="hour" type="range" min="0" max="23" step="1" value="17"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="defn">Definición</label><select id="defn"></select></div>
+            <div class="field"><label for="caption">Subtítulos</label><select id="caption"></select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>El canal</legend>
+          <div class="row2">
+            <div class="field">
+              <label for="subs">Suscriptores</label>
+              <input id="subs" type="number" min="0" step="100" value="1000">
+              <label class="check"><input id="hiddenSubs" type="checkbox"> El canal oculta sus suscriptores</label>
+            </div>
+            <div class="field"><label for="videos">Videos publicados</label><input id="videos" type="number" min="0" step="1" value="30"></div>
+          </div>
+          <div class="field"><label for="ageYears">Antigüedad del canal <small>(años)</small></label><input id="ageYears" type="number" min="0" max="25" step="0.5" value="1"></div>
+        </fieldset>
+      </div>
+
+      <div class="card result" aria-live="polite">
+        <h2>Predicción</h2>
+        <div id="verdict" class="verdict"></div>
+        <div id="probs"></div>
+        <h3>¿Qué empuja la predicción?</h3>
+        <p class="hint">Contribución de cada factor al puntaje del modelo, frente a un video promedio. A la derecha empuja hacia popularidad <b>alta</b>; a la izquierda, hacia <b>baja</b>.</p>
+        <div class="axis-labels"><span>← baja</span><span>alta →</span></div>
+        <div id="contrib"></div>
+        <div id="words" class="chips" aria-label="Palabras del título que más influyen"></div>
+        <p class="caveat">Es un modelo educativo con un F1 macro cercano a 0.56 en canales no vistos: orienta, no garantiza. El tamaño del canal pesa más que cualquier otro factor.</p>
+        <p class="modelinfo" id="modelinfo"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultados">
+    <h2>Resultados del proyecto</h2>
+    <p class="section-lead">Evaluación en el conjunto de prueba: 762 videos de canales que el modelo nunca vio durante el entrenamiento (dataset de 3,947 videos: 3,185 para entrenar y 762 para probar). Las clases son terciles de vistas por día, así que el azar da un F1 macro de 0.33.</p>
+    <div class="cards3">
+      <div class="card">
+        <h3 style="margin-top:0">Modelos comparados</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Modelo</th><th>Exactitud</th><th>F1 macro</th><th>AUC</th><th>Entren. (s)</th></tr></thead>
+          <tbody>
+            <tr class="best"><td>Regresión logística</td><td>0.560</td><td>0.559</td><td>0.741</td><td>0.38</td></tr>
+            <tr><td>Random Forest</td><td>0.525</td><td>0.521</td><td>0.727</td><td>10.2</td></tr>
+            <tr><td>XGBoost</td><td>0.518</td><td>0.520</td><td>0.736</td><td>15.4</td></tr>
+            <tr><td>Azar (línea base)</td><td>0.335</td><td>0.335</td><td>0.501</td><td>–</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint" style="margin-top:10px">Con preprocesamiento P2 (variables estructuradas + TF-IDF del título). Las diferencias entre modelos están dentro del ruido de la validación cruzada; la logística rinde igual a una fracción del costo.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">¿Canal o contenido?</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Variables usadas</th><th>F1 (CV)</th><th>F1 (prueba)</th></tr></thead>
+          <tbody>
+            <tr><td>Solo contenido</td><td>0.454</td><td>0.426</td></tr>
+            <tr><td>Solo canal</td><td>0.517</td><td>0.549</td></tr>
+            <tr class="best"><td>Canal + contenido</td><td>0.550</td><td>0.559</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint" style="margin-top:10px">El canal pesa más, pero el contenido (sobre todo el título) aporta señal propia por encima del azar.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Matriz de confusión</h3>
+        <div class="table-wrap"><table class="heat" id="heat">
+          <thead><tr><th>Real \ Predicho</th><th>baja</th><th>media</th><th>alta</th></tr></thead>
+          <tbody>
+            <tr><th>baja</th><td data-v="0.71">0.71</td><td data-v="0.22">0.22</td><td data-v="0.07">0.07</td></tr>
+            <tr><th>media</th><td data-v="0.34">0.34</td><td data-v="0.36">0.36</td><td data-v="0.29">0.29</td></tr>
+            <tr><th>alta</th><td data-v="0.14">0.14</td><td data-v="0.23">0.23</td><td data-v="0.63">0.63</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint" style="margin-top:10px">Proporción por clase real. La clase media es la más difícil (recall 0.36); baja y alta casi no se confunden entre sí.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Complejidad (n = 3,185)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Modelo</th><th>Entren.</th><th>Exp. k</th><th>Predicción*</th><th>Tamaño</th></tr></thead>
+          <tbody>
+            <tr><td>Reg. logística</td><td>0.37 s</td><td>0.43</td><td>50 ms</td><td>0.03 MB</td></tr>
+            <tr><td>Random Forest</td><td>4.9 s</td><td>0.72</td><td>158 ms</td><td>25.1 MB</td></tr>
+            <tr><td>XGBoost</td><td>15.2 s</td><td>1.11</td><td>60 ms</td><td>1.8 MB</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint" style="margin-top:10px">k: exponente empírico de tiempo ∝ n^k. *Por cada 1,000 predicciones con el pipeline completo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="figuras">
+    <h2>Figuras del análisis</h2>
+    <p class="section-lead">Gráficas generadas por el notebook del proyecto.</p>
+    <div class="gallery" id="gallery">
+      <figure><img src="img/eda_1_distribucion_vistas.png" alt="Distribución de vistas y de vistas por día" loading="lazy"><figcaption>Distribución de vistas (escala logarítmica).</figcaption></figure>
+      <figure><img src="img/eda_2_canal_vs_popularidad.png" alt="Tamaño del canal frente a popularidad" loading="lazy"><figcaption>Tamaño del canal vs. popularidad.</figcaption></figure>
+      <figure><img src="img/eda_6_palabras_titulo.png" alt="Palabras del título asociadas a cada clase" loading="lazy"><figcaption>Palabras del título asociadas a cada clase.</figcaption></figure>
+      <figure><img src="img/modelos_1_heatmap_cv.png" alt="Mapa de calor del F1 macro por preprocesamiento y modelo" loading="lazy"><figcaption>F1 macro en validación cruzada por modelo y preprocesamiento.</figcaption></figure>
+      <figure><img src="img/interpretacion_1_confusion.png" alt="Matriz de confusión normalizada" loading="lazy"><figcaption>Matriz de confusión normalizada.</figcaption></figure>
+      <figure><img src="img/interpretacion_2_importancia.png" alt="Importancia de variables por permutación" loading="lazy"><figcaption>Importancia de variables por permutación.</figcaption></figure>
+      <figure><img src="img/interpretacion_3_ablacion.png" alt="Ablación canal frente a contenido" loading="lazy"><figcaption>Ablación: canal vs. contenido.</figcaption></figure>
+      <figure><img src="img/complejidad_1_empirica.png" alt="Complejidad empírica de los tres modelos" loading="lazy"><figcaption>Complejidad empírica: tiempo, predicción y tamaño del modelo.</figcaption></figure>
+    </div>
+    <p class="hint" id="galleryHint" hidden>Aún no hay figuras: copia los PNG de la carpeta <code>figuras/</code> de tu notebook a <code>docs/img/</code>.</p>
+  </section>
+
+  <section id="como">
+    <h2>Cómo funciona</h2>
+    <ol class="steps">
+      <li><b>Entradas conocidas al publicar</b>Título, duración, etiquetas, categoría, idioma, momento de publicación y características del canal. No se usan likes, comentarios ni vistas, porque solo existen después de publicar.</li>
+      <li><b>Preprocesamiento</b>Los números se transforman con log(1+x) y se estandarizan; las categorías se codifican en one-hot; el título se convierte en un vector TF-IDF de palabras y pares de palabras.</li>
+      <li><b>Regresión logística multinomial</b>Suma las contribuciones de todas las variables y produce un puntaje para cada clase (baja, media, alta).</li>
+      <li><b>Probabilidades</b>Los puntajes pasan por softmax y se muestran como probabilidades; la clase más probable es la predicción.</li>
+      <li><b>Explicación</b>Como el modelo es lineal, se puede descomponer cada puntaje por factor. Eso es lo que muestra el gráfico de barras.</li>
+    </ol>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-top:0">Limitaciones</h3>
+      <p class="hint" style="margin:0">Los suscriptores se midieron al recolectar los datos, no al publicar cada video, y pueden reflejar el éxito pasado del canal. Los videos se obtuvieron por búsqueda de palabras clave y el estudio cubre un solo nicho. El resultado es una estimación estadística, no una promesa de popularidad.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Proyecto académico de Machine Learning · Datos obtenidos con la YouTube Data API v3 ·
+    Código en <a id="repoLink" href="https://github.com/">el repositorio de GitHub</a>.
+  </div>
+</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
